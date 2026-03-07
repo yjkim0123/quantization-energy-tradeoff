@@ -25,7 +25,7 @@
 \maketitle
 
 \begin{abstract}
-As large language models (LLMs) are increasingly deployed on edge devices, understanding energy efficiency becomes critical for sustainable AI. While model quantization is widely adopted to reduce memory and computational costs, its interaction with inference framework choice remains unexplored. We present the first systematic energy benchmark comparing three inference frameworks---llama.cpp, Ollama, and MLX---across three model families (Phi-3-3.8B, Llama-3.2-3B, Mistral-7B) at multiple quantization levels on Apple M4 Pro. Our measurements reveal that \textbf{framework choice has a larger impact on energy efficiency than quantization level}. Specifically, MLX achieves 2.4$\times$ lower energy per token than llama.cpp at the same quantization, and MLX at 8-bit outperforms llama.cpp at 4-bit in energy efficiency across all models. Power draw varies 2.3$\times$ across frameworks (10.5--26.4\,W) despite identical hardware, while varying only 1.1$\times$ across quantization levels within each framework. We also identify a quality cliff where perplexity degrades sharply below 3-bit quantization with diminishing returns above 4-bit. Statistical tests confirm that framework effects between llama.cpp and MLX/Ollama are highly significant ($p < 10^{-11}$). These findings challenge the prevailing focus on quantization as the primary optimization lever and highlight framework selection as an overlooked but dominant factor in energy-efficient on-device LLM inference.
+As large language models (LLMs) are increasingly deployed on edge devices, understanding energy efficiency becomes critical for sustainable AI. While model quantization is widely adopted to reduce memory and computational costs, its interaction with inference framework choice remains unexplored. We present the first systematic energy benchmark comparing three inference frameworks---llama.cpp, Ollama, and MLX---across three model families (Phi-3-3.8B, Llama-3.2-3B, Mistral-7B) at multiple quantization levels on Apple M4 Pro. Our measurements reveal that \textbf{framework choice has a larger impact on energy efficiency than quantization level}. Specifically, MLX achieves 2.4$\times$ lower energy per token than llama.cpp at the same quantization, and MLX at 8-bit outperforms llama.cpp at 4-bit in energy efficiency across all models. Mean power draw varies 2.3$\times$ across frameworks (11.4--25.8\,W mean) despite identical hardware, while varying only 1.2--1.4$\times$ across quantization levels within each framework. We also identify a quality cliff where perplexity degrades sharply below 3-bit quantization with diminishing returns above 4-bit. Statistical tests confirm that framework effects between llama.cpp and MLX/Ollama are highly significant ($p < 10^{-11}$). These findings challenge the prevailing focus on quantization as the primary optimization lever and highlight framework selection as an overlooked but dominant factor in energy-efficient on-device LLM inference.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -42,7 +42,7 @@ Equally overlooked is the role of the inference framework. Multiple frameworks s
 This paper presents, to our knowledge, the first systematic comparison of energy efficiency across inference frameworks and quantization levels for LLM inference on Apple Silicon. Our contributions are fourfold:
 
 \begin{enumerate}
-    \item We provide a comprehensive energy benchmark spanning 3 frameworks $\times$ 3 model families $\times$ multiple quantization levels, totaling over 600 measurements on Apple M4 Pro.
+    \item We provide a comprehensive energy benchmark spanning 3 frameworks $\times$ 3 model families $\times$ multiple quantization levels, totaling over 300 independent measurements on Apple M4 Pro.
     \item We demonstrate that framework choice has a larger impact on energy efficiency (up to 2.4$\times$) than quantization level (up to 1.3$\times$ within a single model and framework), challenging the prevailing focus on quantization as the primary optimization lever.
     \item We identify a quality cliff below 3-bit quantization and show that 4-bit quantization provides the best speed--energy--quality tradeoff in most configurations.
     \item We show that power draw is approximately constant within each framework regardless of quantization level, implying that energy differences arise purely from throughput differences.
@@ -117,7 +117,7 @@ For llama.cpp, we used the official \texttt{llama-bench} tool with 512 prompt to
 
 \subsection{Energy Measurement}
 
-Power was measured using macOS \texttt{powermetrics}, sampling the \texttt{cpu\_power} counter at 100\,ms intervals and outputting in Apple plist format to a temporary file. For each measurement run:
+Power was measured using macOS \texttt{powermetrics} with the \texttt{cpu\_power} sampler, which reports the \texttt{combined\_power} metric (CPU + GPU + ANE) at 100\,ms intervals in Apple plist format, written to a temporary file. For each measurement run:
 
 \begin{enumerate}
     \item \texttt{powermetrics} was started 500\,ms before inference
@@ -132,7 +132,7 @@ Each configuration was measured over 5 independent runs with 3-second cooldown p
 
 \subsection{Perplexity Measurement}
 
-Model quality was assessed via perplexity on the WikiText-2 raw test set~\cite{wikitext} using \texttt{llama-perplexity} with 50 evaluation chunks and 3072-token context. For llama.cpp, perplexity was measured using the built-in \texttt{llama-perplexity} tool with 50 evaluation chunks across the full test set. For MLX, perplexity was measured by computing cross-entropy loss on the first 2,048 tokens of the same test set using \texttt{mlx.nn.losses.cross\_entropy}. Due to differences in tokenization, context handling, and evaluation methodology, perplexity values are comparable \emph{within} each framework but not directly \emph{across} frameworks.
+Model quality was assessed via perplexity on the WikiText-2 raw test set~\cite{wikitext}. For llama.cpp, perplexity was measured using the built-in \texttt{llama-perplexity} tool with 50 evaluation chunks and 3,072-token context across the full test set. For MLX, perplexity was computed via cross-entropy loss on the first 2,048 tokens of the same test set using \texttt{mlx.nn.losses.cross\_entropy}. Due to differences in tokenization, context handling, and evaluation methodology, perplexity values are comparable \emph{within} each framework but not directly \emph{across} frameworks.
 
 \section{Results}
 
@@ -208,7 +208,7 @@ Fig.~\ref{fig:power} shows power draw distributions across all configurations wi
 \label{fig:power}
 \end{figure}
 
-Power remains approximately constant within each framework: llama.cpp at 25.8$\pm$1.5\,W (CV=5.8\%), Ollama at 19.6$\pm$2.5\,W (CV=12.8\%), and MLX at 11.4$\pm$1.1\,W (CV=9.6\%). This implies a simple energy model: $E_{\text{token}} \approx P_{\text{fw}} / T_{\text{throughput}}$, where $P_{\text{fw}}$ is a framework-specific constant.
+Power remains relatively stable within each framework: llama.cpp at 25.8$\pm$1.5\,W (CV=5.8\%, range 1.22$\times$), Ollama at 19.6$\pm$2.5\,W (CV=12.8\%, range 1.39$\times$), and MLX at 11.4$\pm$1.1\,W (CV=9.6\%, range 1.28$\times$). While not perfectly constant, this stability suggests an approximate energy model: $E_{\text{token}} \approx P_{\text{fw}} / T_{\text{throughput}}$, where $P_{\text{fw}}$ is a framework-dependent power envelope.
 
 Table~\ref{tab:power_stats} provides detailed power draw statistics for each framework.
 
@@ -400,7 +400,7 @@ This two-tier structure has practical implications: practitioners on Apple Silic
 
 \subsection{The Constant-Power Observation}
 
-Power draw remains relatively stable within each framework across different quantization levels and model sizes (CV = 5.8--12.8\%). This is consistent with Apple Silicon's power management operating at the \emph{framework level}---allocating a power envelope based on the workload type and GPU scheduling pattern rather than dynamically adjusting to the computational intensity of individual quantization kernels.
+Power draw remains relatively stable within each framework across different quantization levels and model sizes (CV = 5.8--12.8\%, range ratios 1.22--1.39$\times$). This is consistent with Apple Silicon's power management operating at the \emph{framework level}---allocating a power envelope based on the workload type and GPU scheduling pattern rather than dynamically adjusting to the computational intensity of individual quantization kernels.
 
 This observation has a corollary: within a given framework, energy per token is inversely proportional to throughput. A faster quantization variant (e.g., Q4\_K\_M vs. Q8\_0) will consume proportionally less energy, primarily because it completes inference faster at approximately the same power draw, not because it draws less power per operation.
 
@@ -443,5 +443,14 @@ All data and code are available at: \url{https://github.com/yjkim0123/quantizati
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
+
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{figures/photo_yjkim.jpg}}]{Yongjun Kim}
+received the B.B.A. degree in Management Information Systems from Jeju National University, Republic of Korea, in 2019, the M.S. degree in Computer Engineering from Hannam University, Republic of Korea, in 2021, and the Ph.D. degree in Computer Engineering from Jeju National University, Republic of Korea, in 2024.
+He is currently a Lecturer with the Department of Software, Ajou University, Suwon, Republic of Korea. His research interests include machine learning, energy-efficient AI, and applied data science.
+\end{IEEEbiography}
+
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{figures/photo_ejsun.jpg}}]{Eun Jung Sun}
+received the Ph.D. degree in Accounting from a major Korean university. She is currently an Associate Professor with the Department of Accounting, Hannam University, Daejeon, Republic of Korea. Her research interests include financial accounting, ESG analysis, and data-driven decision making.
+\end{IEEEbiography}
 
 \end{document}
