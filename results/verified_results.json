@@ -1,0 +1,115 @@
+{
+  "data": {
+    "n_observations": 4921,
+    "n_countries": 180,
+    "year_min": 1990,
+    "year_max": 2022,
+    "n_features": 7,
+    "target_mean": 4.63,
+    "target_std": 5.66,
+    "target_median": 2.49,
+    "target_min": 0.02,
+    "target_max": 49.15,
+    "n_high_income": 51,
+    "n_middle_income": 102,
+    "n_low_income": 51
+  },
+  "prediction": {
+    "best_model": "XGBoost",
+    "n_test_years": 18,
+    "test_year_start": 2005,
+    "test_year_end": 2022
+  },
+  "models": {
+    "Linear": {
+      "RMSE": 4.2531,
+      "MAE": 2.7714,
+      "R2": 0.5184,
+      "MAPE": 336.49,
+      "n_predictions": 2869
+    },
+    "SVR": {
+      "RMSE": 2.6497,
+      "MAE": 0.8446,
+      "R2": 0.8131,
+      "MAPE": 23.35,
+      "n_predictions": 2869
+    },
+    "RF": {
+      "RMSE": 1.9365,
+      "MAE": 0.704,
+      "R2": 0.9002,
+      "MAPE": 16.95,
+      "n_predictions": 2869
+    },
+    "XGBoost": {
+      "RMSE": 1.3862,
+      "MAE": 0.5906,
+      "R2": 0.9488,
+      "MAPE": 20.02,
+      "n_predictions": 2869
+    },
+    "LightGBM": {
+      "RMSE": 1.534,
+      "MAE": 0.6404,
+      "R2": 0.9374,
+      "MAPE": 22.11,
+      "n_predictions": 2869
+    }
+  },
+  "shap": {
+    "top_feature": "energy_pc_log",
+    "top_feature_importance": 2.813,
+    "n_training_samples": 4545,
+    "feature_ranking": [
+      "energy_pc_log",
+      "renewables_pct",
+      "gdp_pc_log",
+      "urban_pct",
+      "pop_log",
+      "industry_pct",
+      "trade_pct"
+    ],
+    "feature_values": {
+      "energy_pc_log": 2.813,
+      "renewables_pct": 0.8076,
+      "gdp_pc_log": 0.5584,
+      "urban_pct": 0.3294,
+      "pop_log": 0.3245,
+      "industry_pct": 0.2876,
+      "trade_pct": 0.1296
+    },
+    "top_feature_high": "energy_pc_log",
+    "top_value_high": 4.917,
+    "top_feature_middle": "energy_pc_log",
+    "top_value_middle": 1.8444,
+    "top_feature_low": "energy_pc_log",
+    "top_value_low": 2.747
+  },
+  "clustering": {
+    "n_clusters": 5,
+    "silhouette": 0.2331,
+    "n_countries_clustered": 104,
+    "archetype_0": "Transitioning Economies",
+    "n_countries_0": 57,
+    "mean_co2_0": 4.47,
+    "archetype_1": "High Emission Industrial",
+    "n_countries_1": 6,
+    "mean_co2_1": 23.62,
+    "archetype_2": "Fossil Fuel Dependent",
+    "n_countries_2": 15,
+    "mean_co2_2": 11.54,
+    "archetype_3": "Low Emission Developing",
+    "n_countries_3": 17,
+    "mean_co2_3": 0.84,
+    "archetype_4": "Transitioning Economies",
+    "n_countries_4": 9,
+    "mean_co2_4": 7.27
+  },
+  "counterfactual": {
+    "n_countries_analyzed": 10,
+    "max_reduction_country": "South Africa",
+    "max_reduction_pct": -29.4,
+    "analysis_year": 2022
+  }
+}

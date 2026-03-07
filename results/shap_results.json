@@ -1,0 +1,92 @@
+{
+  "global_importance": {
+    "energy_pc_log": 2.813,
+    "renewables_pct": 0.8076,
+    "gdp_pc_log": 0.5584,
+    "urban_pct": 0.3294,
+    "pop_log": 0.3245,
+    "industry_pct": 0.2876,
+    "trade_pct": 0.1296
+  },
+  "global_importance_ranked": [
+    "energy_pc_log",
+    "renewables_pct",
+    "gdp_pc_log",
+    "urban_pct",
+    "pop_log",
+    "industry_pct",
+    "trade_pct"
+  ],
+  "regional_importance": {
+    "High": {
+      "gdp_pc_log": 0.9168,
+      "pop_log": 0.5424,
+      "energy_pc_log": 4.917,
+      "renewables_pct": 1.2608,
+      "urban_pct": 0.3833,
+      "industry_pct": 0.6127,
+      "trade_pct": 0.2589
+    },
+    "Middle": {
+      "gdp_pc_log": 0.3719,
+      "pop_log": 0.3032,
+      "energy_pc_log": 1.8444,
+      "renewables_pct": 0.6467,
+      "urban_pct": 0.3063,
+      "industry_pct": 0.1989,
+      "trade_pct": 0.1053
+    },
+    "Low": {
+      "gdp_pc_log": 0.5917,
+      "pop_log": 0.1537,
+      "energy_pc_log": 2.747,
+      "renewables_pct": 0.6942,
+      "urban_pct": 0.3241,
+      "industry_pct": 0.1508,
+      "trade_pct": 0.0525
+    }
+  },
+  "temporal_importance": {
+    "2000": {
+      "gdp_pc_log": 0.5239,
+      "pop_log": 0.2873,
+      "energy_pc_log": 2.7406,
+      "renewables_pct": 0.7945,
+      "urban_pct": 0.3299,
+      "industry_pct": 0.258,
+      "trade_pct": 0.1187
+    },
+    "2010": {
+      "gdp_pc_log": 0.5893,
+      "pop_log": 0.3758,
+      "energy_pc_log": 2.9414,
+      "renewables_pct": 0.8151,
+      "urban_pct": 0.345,
+      "industry_pct": 0.33,
+      "trade_pct": 0.1448
+    },
+    "2019": {
+      "gdp_pc_log": 0.5948,
+      "pop_log": 0.3313,
+      "energy_pc_log": 2.7826,
+      "renewables_pct": 0.7856,
+      "urban_pct": 0.3205,
+      "industry_pct": 0.3432,
+      "trade_pct": 0.14
+    }
+  },
+  "top_interactions": {
+    "energy_pc_log \u00d7 renewables_pct": 0.2089,
+    "gdp_pc_log \u00d7 energy_pc_log": 0.1509,
+    "pop_log \u00d7 energy_pc_log": 0.1408,
+    "renewables_pct \u00d7 urban_pct": 0.1208,
+    "energy_pc_log \u00d7 industry_pct": 0.095,
+    "energy_pc_log \u00d7 urban_pct": 0.087,
+    "energy_pc_log \u00d7 trade_pct": 0.0822,
+    "gdp_pc_log \u00d7 renewables_pct": 0.0704,
+    "pop_log \u00d7 urban_pct": 0.0678,
+    "pop_log \u00d7 renewables_pct": 0.0644
+  },
+  "n_training_samples": 4545,
+  "model_used": "XGBoost"
+}

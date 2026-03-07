@@ -1,0 +1,40 @@
+{
+  "n_rows": 4921,
+  "n_countries": 180,
+  "year_min": 1990,
+  "year_max": 2022,
+  "features": [
+    "gdp_pc_log",
+    "pop_log",
+    "energy_pc_log",
+    "renewables_pct",
+    "urban_pct",
+    "industry_pct",
+    "trade_pct"
+  ],
+  "target": "co2_per_capita",
+  "n_developed": 51,
+  "n_developing": 51,
+  "n_middle": 102,
+  "income_groups": {
+    "Middle": 2496,
+    "Low": 1228,
+    "High": 1197
+  },
+  "missing_pct": {
+    "gdp_pc_log": 0.0,
+    "pop_log": 0.0,
+    "energy_pc_log": 0.0,
+    "renewables_pct": 0.0,
+    "urban_pct": 0.0,
+    "industry_pct": 0.0,
+    "trade_pct": 0.0
+  },
+  "target_stats": {
+    "mean": 4.626109124161755,
+    "std": 5.6596554445025955,
+    "min": 0.022,
+    "max": 49.152,
+    "median": 2.489
+  }
+}

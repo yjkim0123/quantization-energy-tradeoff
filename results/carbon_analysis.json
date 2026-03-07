@@ -1,0 +1,154 @@
+{
+  "energy_summary": [
+    {
+      "platform": "Apple M4 Pro",
+      "modality": "image",
+      "mean_energy_j": 217.71413306451615,
+      "std_energy_j": 385.8152364430028,
+      "count": 496,
+      "mean_time_s": 11.423770161290323,
+      "mean_energy_kwh": 6.0476148073476706e-05
+    },
+    {
+      "platform": "Apple M4 Pro",
+      "modality": "video",
+      "mean_energy_j": 695.4963333333333,
+      "std_energy_j": 333.879726497415,
+      "count": 60,
+      "mean_time_s": 27.90983333333333,
+      "mean_energy_kwh": 0.0001931934259259259
+    },
+    {
+      "platform": "Mac M2 Ultra",
+      "modality": "image",
+      "mean_energy_j": 179.04922222222223,
+      "std_energy_j": 125.14330478436541,
+      "count": 180,
+      "mean_time_s": 9.213333333333335,
+      "mean_energy_kwh": 4.97358950617284e-05
+    },
+    {
+      "platform": "Mac M2 Ultra",
+      "modality": "music",
+      "mean_energy_j": 75.86313333333332,
+      "std_energy_j": 44.261271451676755,
+      "count": 150,
+      "mean_time_s": 7.654866666666667,
+      "mean_energy_kwh": 2.107309259259259e-05
+    },
+    {
+      "platform": "Mac M2 Ultra",
+      "modality": "text",
+      "mean_energy_j": 123.34475,
+      "std_energy_j": 107.04296361947934,
+      "count": 120,
+      "mean_time_s": 24.913583333333335,
+      "mean_energy_kwh": 3.4262430555555555e-05
+    },
+    {
+      "platform": "Mac M2 Ultra",
+      "modality": "video",
+      "mean_energy_j": 564.6613333333333,
+      "std_energy_j": 228.21360898449305,
+      "count": 150,
+      "mean_time_s": 24.226066666666664,
+      "mean_energy_kwh": 0.00015685037037037038
+    },
+    {
+      "platform": "NVIDIA A100",
+      "modality": "image",
+      "mean_energy_j": 313.0368484848485,
+      "std_energy_j": 217.52848266510964,
+      "count": 330,
+      "mean_time_s": 1.4962424242424242,
+      "mean_energy_kwh": 8.695468013468015e-05
+    },
+    {
+      "platform": "NVIDIA A100",
+      "modality": "music",
+      "mean_energy_j": 704.5028666666667,
+      "std_energy_j": 335.1296883224207,
+      "count": 150,
+      "mean_time_s": 8.639333333333333,
+      "mean_energy_kwh": 0.00019569524074074075
+    },
+    {
+      "platform": "NVIDIA A100",
+      "modality": "text",
+      "mean_energy_j": 821.7643333333333,
+      "std_energy_j": 576.0232467060425,
+      "count": 120,
+      "mean_time_s": 9.980666666666668,
+      "mean_energy_kwh": 0.00022826787037037036
+    },
+    {
+      "platform": "NVIDIA A100",
+      "modality": "text_batched",
+      "mean_energy_j": 908.3040833333333,
+      "std_energy_j": 27.333380444936253,
+      "count": 120,
+      "mean_time_s": 12.368333333333334,
+      "mean_energy_kwh": 0.0002523066898148148
+    },
+    {
+      "platform": "NVIDIA A100",
+      "modality": "video",
+      "mean_energy_j": 720.8987407407408,
+      "std_energy_j": 403.4143982174096,
+      "count": 270,
+      "mean_time_s": 2.4660740740740743,
+      "mean_energy_kwh": 0.00020024965020576133
+    },
+    {
+      "platform": "NVIDIA H100",
+      "modality": "image",
+      "mean_energy_j": 219.11061999999998,
+      "std_energy_j": 186.32007836896665,
+      "count": 1500,
+      "mean_time_s": 0.6826666666666666,
+      "mean_energy_kwh": 6.0864061111111104e-05
+    },
+    {
+      "platform": "NVIDIA H100",
+      "modality": "text",
+      "mean_energy_j": 635.4212,
+      "std_energy_j": 575.7873476722895,
+      "count": 150,
+      "mean_time_s": 3.784866666666667,
+      "mean_energy_kwh": 0.00017650588888888888
+    },
+    {
+      "platform": "NVIDIA H100",
+      "modality": "text_batched",
+      "mean_energy_j": 958.7169333333334,
+      "std_energy_j": 79.2399434810592,
+      "count": 150,
+      "mean_time_s": 5.396199999999999,
+      "mean_energy_kwh": 0.00026631025925925926
+    },
+    {
+      "platform": "NVIDIA H100",
+      "modality": "video",
+      "mean_energy_j": 376.9520444444445,
+      "std_energy_j": 199.61021953721487,
+      "count": 450,
+      "mean_time_s": 0.9874444444444445,
+      "mean_energy_kwh": 0.00010470890123456792
+    }
+  ],
+  "carbon_intensity_sources": {
+    "France": 56,
+    "Sweden": 41,
+    "Norway": 29,
+    "Canada": 120,
+    "EU_avg": 230,
+    "USA": 370,
+    "Japan": 450,
+    "South_Korea": 440,
+    "China": 555,
+    "India": 710,
+    "Poland": 640,
+    "Australia": 510
+  },
+  "crossover_count": 0
+}
