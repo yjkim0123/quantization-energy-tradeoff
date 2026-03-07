@@ -25,7 +25,7 @@
 \maketitle
 
 \begin{abstract}
-As large language models (LLMs) are increasingly deployed on edge devices, understanding energy efficiency becomes critical for sustainable AI. While model quantization is widely adopted to reduce memory and computational costs, its interaction with inference framework choice remains unexplored. We present the first systematic energy benchmark comparing three inference frameworks---llama.cpp, Ollama, and MLX---across three model families (Phi-3-3.8B, Llama-3.2-3B, Mistral-7B) at multiple quantization levels on Apple M4 Pro. Our measurements reveal that \textbf{framework choice has a larger impact on energy efficiency than quantization level}. Specifically, MLX achieves 2.4$\times$ lower energy per token than llama.cpp at the same quantization, and MLX at 8-bit outperforms llama.cpp at 4-bit in energy efficiency across all models. Mean power draw varies 2.3$\times$ across frameworks (11.4--25.8\,W mean) despite identical hardware, while varying only 1.2--1.4$\times$ across quantization levels within each framework. We also identify a quality cliff where perplexity degrades sharply below 3-bit quantization with diminishing returns above 4-bit. Statistical tests confirm that framework effects between llama.cpp and MLX/Ollama are highly significant ($p < 10^{-11}$). These findings challenge the prevailing focus on quantization as the primary optimization lever and highlight framework selection as an overlooked but dominant factor in energy-efficient on-device LLM inference.
+As large language models (LLMs) are increasingly deployed on edge devices, understanding energy efficiency becomes critical for sustainable AI. While model quantization is widely adopted to reduce memory and computational costs, its interaction with inference framework choice remains unexplored. We present the first systematic energy benchmark comparing three inference frameworks---llama.cpp, Ollama, and MLX---across three model families (Phi-3-3.8B, Llama-3.2-3B, Mistral-7B) at multiple quantization levels on Apple M4 Pro. Our measurements reveal that \textbf{framework choice has a larger impact on energy efficiency than quantization level}. Specifically, MLX achieves 3.5$\times$ lower energy per token than llama.cpp at the same quantization, and MLX at 8-bit outperforms llama.cpp at 4-bit in energy efficiency across all models. Mean power draw varies 2.3$\times$ across frameworks (11.3--25.8\,W mean) despite identical hardware, while varying only 1.3--1.6$\times$ across quantization levels within each framework. We also identify a quality cliff where perplexity degrades sharply below 3-bit quantization with diminishing returns above 4-bit. Mann-Whitney U tests confirm that all pairwise framework differences are significant ($p < 0.02$), revealing a three-tier energy hierarchy: MLX (90--227\,mJ/tok) $<$ Ollama (151--375\,mJ/tok) $<$ llama.cpp (318--865\,mJ/tok). These findings challenge the prevailing focus on quantization as the primary optimization lever and highlight framework selection as an overlooked but dominant factor in energy-efficient on-device LLM inference.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -43,7 +43,7 @@ This paper presents, to our knowledge, the first systematic comparison of energy
 
 \begin{enumerate}
     \item We provide a comprehensive energy benchmark spanning 3 frameworks $\times$ 3 model families $\times$ multiple quantization levels, totaling over 300 independent measurements on Apple M4 Pro.
-    \item We demonstrate that framework choice has a larger impact on energy efficiency (up to 2.4$\times$) than quantization level (up to 1.3$\times$ within a single model and framework), challenging the prevailing focus on quantization as the primary optimization lever.
+    \item We demonstrate that framework choice has a larger impact on energy efficiency (up to 3.5$\times$) than quantization level (up to 1.6$\times$ within a single model and framework), challenging the prevailing focus on quantization as the primary optimization lever.
     \item We identify a quality cliff below 3-bit quantization and show that 4-bit quantization provides the best speed--energy--quality tradeoff in most configurations.
     \item We show that power draw is approximately constant within each framework regardless of quantization level, implying that energy differences arise purely from throughput differences.
 \end{enumerate}
@@ -72,7 +72,7 @@ The deployment of LLMs on edge devices has become a rapidly growing research are
 
 Specifically on Apple Silicon, Feng et al.~\cite{feng2025profiling} profiled ML training performance across Apple M-series chips, and Barrios et al.~\cite{barrios2026native} evaluated LLM inference at scale on Apple Silicon with unified memory optimizations. Most relevant to our work, Martinez et al.~\cite{martinez2025production} conducted a systematic throughput and latency comparison of five LLM frameworks (MLX, MLC-LLM, Ollama, llama.cpp, PyTorch MPS) on an M2 Ultra Mac Studio, finding that MLX achieves the highest sustained throughput while MLC-LLM offers lower time-to-first-token. Ali et al.~\cite{ali2025sustainable} evaluated quantized LLMs for energy efficiency on NVIDIA Jetson edge devices.
 
-\textbf{Our work fills a critical gap}: while Martinez et al.~\cite{martinez2025production} compared framework \emph{performance} on Apple Silicon, they did not measure \emph{energy consumption}. Conversely, energy studies~\cite{niu2025tokenpowerbench, samsi2023words} focus on datacenter GPUs. We provide the first study that bridges these two dimensions---measuring energy efficiency across frameworks on Apple Silicon---revealing that the framework energy gap (2.4$\times$) substantially exceeds the quantization energy gap (1.3$\times$).
+\textbf{Our work fills a critical gap}: while Martinez et al.~\cite{martinez2025production} compared framework \emph{performance} on Apple Silicon, they did not measure \emph{energy consumption}. Conversely, energy studies~\cite{niu2025tokenpowerbench, samsi2023words} focus on datacenter GPUs. We provide the first study that bridges these two dimensions---measuring energy efficiency across frameworks on Apple Silicon---revealing that the framework energy gap (3.5$\times$) substantially exceeds the quantization energy gap (1.6$\times$).
 
 \section{Methodology}
 
@@ -125,8 +125,10 @@ Power was measured using macOS \texttt{powermetrics} with the \texttt{cpu\_power
     \item \texttt{powermetrics} was terminated 300\,ms after inference completion
     \item The \texttt{combined\_power} field (milliwatts) was extracted via regex parsing
     \item First 2 and last 1 samples were discarded (startup/cooldown transients)
-    \item Energy was computed via trapezoidal integration
+    \item Mean power $\bar{P}$ was computed from the remaining samples
 \end{enumerate}
+
+Energy per token was computed as $E_{\text{tok}} = \bar{P} / R$, where $\bar{P}$ is the mean combined power (W) during inference and $R$ is the generation throughput (tokens/s) reported by each framework's native timing. This formulation follows directly from the constant-power observation (Section~V-C): since power draw is approximately constant within each framework, total energy equals mean power multiplied by elapsed time, and dividing by the number of generated tokens yields energy per token.
 
 Each configuration was measured over 5 independent runs with 3-second cooldown periods between runs. We report median values to reduce sensitivity to outliers.
 
@@ -148,27 +150,27 @@ Table~\ref{tab:framework_comparison} presents the central finding: framework cho
 \toprule
 \textbf{Model} & \textbf{Framework} & \textbf{tok/s} & \textbf{W} & \textbf{mJ/tok} \\
 \midrule
-\multirow{3}{*}{Phi-3} & llama.cpp & 67.0 & 26.4 & 221.4 \\
- & Ollama & 92.0 & 16.6 & 116.7 \\
- & MLX & 100.1 & 11.4 & 110.0 \\
+\multirow{3}{*}{Phi-3} & llama.cpp & 67.3 & 26.4 & 391.7 \\
+ & Ollama & 92.0 & 16.6 & 182.5 \\
+ & MLX & 100.1 & 11.4 & 113.6 \\
 \midrule
-\multirow{3}{*}{Llama-3.2} & llama.cpp & 86.0 & 27.4 & 219.0 \\
- & Ollama & 106.3 & 20.2 & 112.8 \\
- & MLX & 118.5 & 10.6 & 90.2 \\
+\multirow{3}{*}{Llama-3.2} & llama.cpp & 86.1 & 27.4 & 317.9 \\
+ & Ollama & 106.3 & 20.2 & 189.9 \\
+ & MLX & 118.5 & 10.6 & 89.6 \\
 \midrule
-\multirow{2}{*}{Mistral-7B} & llama.cpp & 45.4 & 24.9 & 295.8 \\
- & MLX & 58.8 & 13.3 & 176.2 \\
+\multirow{2}{*}{Mistral-7B} & llama.cpp & 45.8 & 24.9 & 544.2 \\
+ & MLX & 58.8 & 13.3 & 226.3 \\
 \bottomrule
 \multicolumn{5}{l}{\small Ollama Mistral-7B was not available at the time of testing.}
 \end{tabular}
 \end{table}
 
-For Llama-3.2-3B at 4-bit, MLX consumes 90.2\,mJ/token compared to 112.8\,mJ for Ollama and 219.0\,mJ for llama.cpp---a \textbf{2.4$\times$} difference between the most and least efficient frameworks (Fig.~\ref{fig:bars}). This effect exceeds the quantization effect: within llama.cpp, switching from Q4\_K\_M (219.0\,mJ/token) to Q8\_0 (227.9\,mJ/token) changes energy by only 1.04$\times$.
+For Llama-3.2-3B at 4-bit, MLX consumes 89.6\,mJ/token compared to 189.9\,mJ for Ollama and 317.9\,mJ for llama.cpp---a \textbf{3.5$\times$} difference between the most and least efficient frameworks (Fig.~\ref{fig:bars}). This effect far exceeds the quantization effect: within llama.cpp, switching from Q4\_K\_M (317.9\,mJ/token) to Q8\_0 (391.3\,mJ/token) changes energy by only 1.23$\times$.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig1_framework_comparison.pdf}
-\caption{Energy per token comparison across frameworks for 4-bit quantized models. Error bars show standard deviation over 5 runs. MLX achieves up to 2.4$\times$ lower energy than llama.cpp. Ollama data for Mistral-7B was not available.}
+\caption{Energy per token comparison across frameworks for 4-bit quantized models. Error bars show standard deviation over 5 runs. MLX achieves up to 3.5$\times$ lower energy than llama.cpp. Ollama data for Mistral-7B was not available.}
 \label{fig:bars}
 \end{figure}
 
@@ -186,16 +188,16 @@ Table~\ref{tab:cross_comparison} demonstrates that higher-precision models in an
 \cmidrule(lr){2-3} \cmidrule(lr){4-5}
 \textbf{Model} & \textbf{mJ/tok} & \textbf{PPL} & \textbf{mJ/tok} & \textbf{PPL} \\
 \midrule
-Phi-3 & 146.6 & 4.54 & 221.4 & 6.66 \\
-Llama-3.2 & 122.2 & 7.34 & 219.0 & 10.78 \\
-Mistral-7B & 240.0 & 4.60 & 295.8 & 5.89 \\
+Phi-3 & 179.7 & 4.54 & 391.7 & 6.66 \\
+Llama-3.2 & 155.1 & 7.34 & 317.9 & 10.78 \\
+Mistral-7B & 379.9 & 4.60 & 544.2 & 5.89 \\
 \bottomrule
 \multicolumn{5}{l}{\small PPL values are not directly comparable across frameworks due to}\\
 \multicolumn{5}{l}{\small different tokenizers and evaluation methodologies (see Methods).}
 \end{tabular}
 \end{table}
 
-MLX at 8-bit consistently achieves lower energy than llama.cpp at 4-bit across all three models, with energy reductions ranging from 1.2$\times$ (Mistral) to 1.8$\times$ (Llama-3.2). While direct perplexity comparison across frameworks is complicated by different tokenizers and evaluation methods, the MLX 8-bit models provide higher precision weights than llama.cpp Q4, ensuring no quality disadvantage.
+MLX at 8-bit consistently achieves lower energy than llama.cpp at 4-bit across all three models, with energy reductions ranging from 1.4$\times$ (Mistral) to 2.2$\times$ (Phi-3). While direct perplexity comparison across frameworks is complicated by different tokenizers and evaluation methods, the MLX 8-bit models provide higher precision weights than llama.cpp Q4, ensuring no quality disadvantage.
 
 \subsection{Constant Power Within Frameworks}
 
@@ -208,7 +210,7 @@ Fig.~\ref{fig:power} shows power draw distributions across all configurations wi
 \label{fig:power}
 \end{figure}
 
-Power remains relatively stable within each framework: llama.cpp at 25.8$\pm$1.5\,W (CV=5.8\%, range 1.22$\times$), Ollama at 19.6$\pm$2.5\,W (CV=12.8\%, range 1.39$\times$), and MLX at 11.4$\pm$1.1\,W (CV=9.6\%, range 1.28$\times$). While not perfectly constant, this stability suggests an approximate energy model: $E_{\text{token}} \approx P_{\text{fw}} / T_{\text{throughput}}$, where $P_{\text{fw}}$ is a framework-dependent power envelope.
+Power remains relatively stable within each framework: llama.cpp at 25.8$\pm$1.4\,W (CV=5.6\%), Ollama at 19.4$\pm$2.3\,W (CV=11.7\%), and MLX at 11.3$\pm$1.2\,W (CV=10.2\%). While not perfectly constant, this stability supports the energy model $E_{\text{token}} = \bar{P} / R$ used throughout this paper, where $\bar{P}$ is the framework-dependent mean power and $R$ is the generation throughput.
 
 Table~\ref{tab:power_stats} provides detailed power draw statistics for each framework.
 
@@ -221,9 +223,9 @@ Table~\ref{tab:power_stats} provides detailed power draw statistics for each fra
 \textbf{Framework} & \textbf{Mean} & \textbf{Std} & \textbf{Range} & \textbf{CV} \\
  & \textbf{(W)} & \textbf{(W)} & \textbf{(W)} & \textbf{(\%)} \\
 \midrule
-llama.cpp & 25.8 & 1.5 & 23.6--28.8 & 5.8 \\
-Ollama & 19.6 & 2.5 & 16.6--23.5 & 12.8 \\
-MLX & 11.4 & 1.1 & 10.4--13.3 & 9.6 \\
+llama.cpp & 25.8 & 1.4 & 21.7--29.6 & 5.6 \\
+Ollama & 19.4 & 2.3 & 14.8--23.5 & 11.7 \\
+MLX & 11.3 & 1.2 & 9.1--13.8 & 10.2 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -269,7 +271,7 @@ Llama & 11.23 & 11.13 & 10.78 & 10.67 & 10.65 & 10.60 \\
 
 For Phi-3, perplexity jumps 35\% from Q3 (6.75) to Q2 (9.09), while improving only 3.6\% from Q3 (6.75) to Q8 (6.51). This asymmetry is consistent across models: Mistral-7B shows a 6.7\% degradation from Q3 to Q2, and Llama-3.2-3B shows 0.9\%. The smaller degradation for larger models aligns with the general finding that larger models are more robust to quantization~\cite{zhu2024survey}.
 
-Combined with the speed results, Q4 generally provides the best speed--quality--energy tradeoff, though exceptions exist: Phi-3 achieves lowest energy at Q2\_K (205.2\,mJ/tok vs. Q4's 221.4\,mJ/tok, albeit with significant quality degradation), and Llama-3.2 achieves lowest energy at Q6\_K (198.5\,mJ/tok vs. Q4's 219.0\,mJ/tok). For practitioners who prioritize quality, Q4 offers the optimal balance: near-best speed with less than 2\% perplexity degradation versus Q8.
+Combined with the speed results, Q4 generally provides the best speed--quality--energy tradeoff, though exceptions exist: Phi-3 achieves lowest energy at Q2\_K (365.2\,mJ/tok vs. Q4's 391.7\,mJ/tok, albeit with significant quality degradation). For practitioners who prioritize quality, Q4 offers the optimal balance: near-best speed with less than 2\% perplexity degradation versus Q8.
 
 \subsection{Comprehensive llama.cpp Energy Breakdown}
 
@@ -283,30 +285,30 @@ Table~\ref{tab:llama_full} presents the complete energy and speed data for all 1
 \toprule
 \textbf{Model} & \textbf{Quant} & \textbf{GB} & \textbf{tok/s} & \textbf{W} & \textbf{mJ/tok} \\
 \midrule
-\multirow{6}{*}{Phi-3} & Q2\_K & 1.3 & 67.4 & 24.7 & 205.2 \\
- & Q3\_K\_M & 1.8 & 61.3 & 26.7 & 246.8 \\
- & Q4\_K\_M & 2.2 & 67.0 & 26.4 & 221.4 \\
- & Q5\_K\_M & 2.6 & 54.4 & 26.4 & 261.9 \\
- & Q6\_K & 2.9 & 59.1 & 24.8 & 234.6 \\
- & Q8\_0 & 3.8 & 53.0 & 23.6 & 239.8 \\
+\multirow{6}{*}{Phi-3} & Q2\_K & 1.3 & 67.6 & 24.7 & 365.2 \\
+ & Q3\_K\_M & 1.8 & 61.5 & 26.7 & 433.6 \\
+ & Q4\_K\_M & 2.2 & 67.3 & 26.4 & 391.7 \\
+ & Q5\_K\_M & 2.6 & 54.6 & 26.4 & 482.8 \\
+ & Q6\_K & 2.9 & 59.4 & 24.8 & 417.5 \\
+ & Q8\_0 & 3.8 & 53.0 & 23.6 & 445.2 \\
 \midrule
-\multirow{5}{*}{Mistral} & Q2\_K & 2.5 & 38.4 & 25.0 & 319.6 \\
- & Q3\_K\_M & 3.3 & 32.8 & 25.9 & 331.0 \\
- & Q4\_K\_M & 4.1 & 45.4 & 24.9 & 295.8 \\
- & Q5\_K\_M & 4.8 & 30.9 & 26.7 & 341.6 \\
- & Q6\_K & 5.5 & 35.0 & 24.3 & 310.9 \\
+\multirow{5}{*}{Mistral} & Q2\_K & 2.5 & 38.5 & 25.0 & 649.1 \\
+ & Q3\_K\_M & 3.3 & 32.9 & 25.9 & 786.2 \\
+ & Q4\_K\_M & 4.1 & 45.8 & 24.9 & 544.2 \\
+ & Q5\_K\_M & 4.8 & 30.9 & 26.7 & 864.7 \\
+ & Q6\_K & 5.5 & 35.1 & 24.3 & 693.0 \\
 \midrule
-\multirow{6}{*}{Llama} & IQ3\_M & 1.5 & 77.0 & 28.8 & 223.0 \\
- & Q3\_K\_L & 1.7 & 59.0 & 26.6 & 261.2 \\
- & Q4\_K\_M & 1.9 & 86.0 & 27.4 & 219.0 \\
- & Q5\_K\_M & 2.2 & 63.4 & 27.7 & 231.5 \\
- & Q6\_K & 2.5 & 69.8 & 25.6 & 198.5 \\
- & Q8\_0 & 3.2 & 62.3 & 24.5 & 227.9 \\
+\multirow{6}{*}{Llama} & IQ3\_M & 1.5 & 77.0 & 28.8 & 372.5 \\
+ & Q3\_K\_L & 1.7 & 59.1 & 26.6 & 449.5 \\
+ & Q4\_K\_M & 1.9 & 86.1 & 27.4 & 317.9 \\
+ & Q5\_K\_M & 2.2 & 63.5 & 27.7 & 435.0 \\
+ & Q6\_K & 2.5 & 69.8 & 25.6 & 366.4 \\
+ & Q8\_0 & 3.2 & 62.5 & 24.4 & 391.3 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Several patterns emerge from the full dataset. First, the non-monotonic speed--quantization relationship is consistent: Q4\_K\_M achieves peak throughput for Llama-3.2 (86.0\,tok/s) and Mistral-7B (45.4\,tok/s). Second, the model size--speed relationship is approximately linear within each model family: doubling the model size (Phi-3 Q2 at 1.3\,GB vs. Q8 at 3.8\,GB) reduces speed by $\sim$21\%. Third, Llama-3.2 Q6\_K achieves the lowest energy per token among all llama.cpp configurations (198.5\,mJ/tok), suggesting that the Q4 optimality may not hold universally within more nuanced quantization schemes.
+Several patterns emerge from the full dataset. First, the non-monotonic speed--quantization relationship is consistent: Q4\_K\_M achieves peak throughput for Llama-3.2 (86.1\,tok/s) and Mistral-7B (45.8\,tok/s). Second, the model size--speed relationship is approximately linear within each model family: doubling the model size (Phi-3 Q2 at 1.3\,GB vs. Q8 at 3.8\,GB) reduces speed by $\sim$21\%. Third, Llama-3.2 Q4\_K\_M achieves the lowest energy per token among all llama.cpp configurations (317.9\,mJ/tok), benefiting from both high throughput and the framework's characteristic power envelope.
 
 \subsection{Ollama Results Including Gemma-2}
 
@@ -320,17 +322,17 @@ Table~\ref{tab:ollama_full} presents the complete Ollama benchmark, including Ge
 \toprule
 \textbf{Model} & \textbf{Quant} & \textbf{tok/s} & \textbf{W} & \textbf{mJ/tok} \\
 \midrule
-Phi-3-3.8B & Q4\_0 & 92.0 & 16.6 & 116.7 \\
-Phi-3-3.8B & Q8\_0 & 57.2 & 21.4 & 226.5 \\
-Llama-3.2-3B & Q4\_0 & 106.3 & 20.2 & 112.8 \\
-Llama-3.2-3B & Q8\_0 & 67.7 & 23.0 & 213.9 \\
-Gemma-2-2B & Q4\_0 & 111.4 & 16.9 & 128.3 \\
-Gemma-2-2B & Q8\_0 & 77.8 & 19.6 & 207.9 \\
+Phi-3-3.8B & Q4\_0 & 92.0 & 16.6 & 182.5 \\
+Phi-3-3.8B & Q8\_0 & 57.2 & 21.4 & 374.8 \\
+Llama-3.2-3B & Q4\_0 & 106.3 & 20.2 & 189.9 \\
+Llama-3.2-3B & Q8\_0 & 67.7 & 23.0 & 340.1 \\
+Gemma-2-2B & Q4\_0 & 111.4 & 16.9 & 151.4 \\
+Gemma-2-2B & Q8\_0 & 77.8 & 19.6 & 251.4 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The Q4-to-Q8 energy ratio is remarkably consistent across all three Ollama models: 1.94$\times$ (Phi-3), 1.90$\times$ (Llama-3.2), and 1.62$\times$ (Gemma-2). This consistency suggests that the quantization--energy relationship within a given framework is largely architecture-independent.
+The Q4-to-Q8 energy ratio is remarkably consistent across all three Ollama models: 2.05$\times$ (Phi-3), 1.79$\times$ (Llama-3.2), and 1.66$\times$ (Gemma-2). This consistency suggests that the quantization--energy relationship within a given framework is largely architecture-independent.
 
 \subsection{MLX Perplexity}
 
@@ -379,28 +381,29 @@ Fig.~\ref{fig:heatmap} provides a comprehensive view of energy per token across 
 
 \subsection{Why Framework Matters More Than Quantization}
 
-The 2.3$\times$ power draw difference between MLX (11.4\,W) and llama.cpp (25.8\,W) on identical hardware demands explanation. We attribute this gap to three architectural factors:
+The 2.3$\times$ power draw difference between MLX (11.3\,W) and llama.cpp (25.8\,W) on identical hardware demands explanation. We attribute this gap to three architectural factors:
 
 \textbf{Unified memory exploitation.} Apple Silicon's unified memory architecture enables zero-copy data sharing between CPU and GPU~\cite{barrios2026native, feng2025profiling}. MLX exploits this natively through lazy evaluation and a computation graph that eliminates unnecessary memory transfers~\cite{mlx}. In contrast, llama.cpp was designed as a cross-platform solution targeting diverse hardware (x86 CPUs, NVIDIA GPUs, Apple GPUs), and its Metal backend, while functional, may not fully exploit Apple-specific memory semantics. This difference manifests as lower memory bus activity and consequently lower power draw in MLX.
 
 \textbf{Metal kernel optimization.} MLX employs Apple-developed Metal compute kernels specifically tuned for Apple GPU microarchitecture, including optimized matrix multiplication routines for quantized weights~\cite{mlx}. llama.cpp relies on community-contributed Metal shaders that, while continuously improving, are maintained by external developers without access to proprietary GPU documentation. The resulting efficiency gap suggests that platform-native frameworks achieve better GPU instruction pipeline utilization per watt.
 
-\textbf{Runtime architecture overhead.} Ollama's intermediate power position (19.6\,W vs. llama.cpp's 25.8\,W) is initially counterintuitive, given that Ollama is built atop llama.cpp's inference engine~\cite{ollama}. However, Ollama implements significant modifications: a managed model lifecycle with automatic loading/unloading, an HTTP API server layer, and process isolation that may alter GPU scheduling behavior. The lower power consumption compared to raw llama.cpp suggests that Ollama's model management may inadvertently enable more efficient GPU utilization patterns.
+\textbf{Runtime architecture overhead.} Ollama's intermediate power position (19.4\,W vs. llama.cpp's 25.8\,W) is initially counterintuitive, given that Ollama is built atop llama.cpp's inference engine~\cite{ollama}. However, Ollama implements significant modifications: a managed model lifecycle with automatic loading/unloading, an HTTP API server layer, and process isolation that may alter GPU scheduling behavior. The lower power consumption compared to raw llama.cpp suggests that Ollama's model management may inadvertently enable more efficient GPU utilization patterns.
 
-\subsection{Two-Tier Framework Architecture}
+\subsection{Three-Tier Framework Hierarchy}
 
-Our statistical analysis reveals a nuanced picture: while the difference between llama.cpp and both MLX/Ollama is highly significant ($p < 10^{-11}$), the difference between Ollama and MLX is \emph{not} statistically significant ($p = 0.135$) when pooling across all configurations. This suggests a \textbf{two-tier architecture} rather than a three-tier one:
+Our statistical analysis reveals a clear three-tier energy hierarchy. Mann-Whitney U tests confirm that all pairwise framework differences are statistically significant: llama.cpp vs. MLX ($p = 2.65 \times 10^{-14}$), llama.cpp vs. Ollama ($p = 6.71 \times 10^{-14}$), and Ollama vs. MLX ($p = 0.011$):
 
 \begin{itemize}
-    \item \textbf{Tier 1 (Low-power):} MLX and Ollama, 10--23\,W, 90--230\,mJ/tok
-    \item \textbf{Tier 2 (High-power):} llama.cpp, 23--29\,W, 198--342\,mJ/tok
+    \item \textbf{Tier 1 (Low-power):} MLX, 9--14\,W, 90--380\,mJ/tok
+    \item \textbf{Tier 2 (Mid-power):} Ollama, 15--24\,W, 151--375\,mJ/tok
+    \item \textbf{Tier 3 (High-power):} llama.cpp, 22--30\,W, 318--865\,mJ/tok
 \end{itemize}
 
-This two-tier structure has practical implications: practitioners on Apple Silicon can choose between MLX (best for programmatic/library integration) and Ollama (best for API-driven applications) with comparable energy efficiency, while both significantly outperform raw llama.cpp.
+This three-tier structure has practical implications: MLX is the clear winner for energy-sensitive applications. Ollama, despite being built on llama.cpp's engine, achieves substantially lower energy consumption through its runtime optimizations, positioning it as a practical middle ground for API-driven applications.
 
 \subsection{The Constant-Power Observation}
 
-Power draw remains relatively stable within each framework across different quantization levels and model sizes (CV = 5.8--12.8\%, range ratios 1.22--1.39$\times$). This is consistent with Apple Silicon's power management operating at the \emph{framework level}---allocating a power envelope based on the workload type and GPU scheduling pattern rather than dynamically adjusting to the computational intensity of individual quantization kernels.
+Power draw remains relatively stable within each framework across different quantization levels and model sizes (CV = 5.6--11.7\%). This is consistent with Apple Silicon's power management operating at the \emph{framework level}---allocating a power envelope based on the workload type and GPU scheduling pattern rather than dynamically adjusting to the computational intensity of individual quantization kernels.
 
 This observation has a corollary: within a given framework, energy per token is inversely proportional to throughput. A faster quantization variant (e.g., Q4\_K\_M vs. Q8\_0) will consume proportionally less energy, primarily because it completes inference faster at approximately the same power draw, not because it draws less power per operation.
 
@@ -409,13 +412,13 @@ This observation has a corollary: within a given framework, energy per token is 
 
 Based on our findings, we propose a decision framework for energy-efficient LLM deployment on Apple Silicon:
 
-\textbf{Step 1: Choose framework.} If programmatic integration is needed, use MLX. If an API server is needed, use Ollama. Both achieve Tier-1 energy efficiency ($\sim$2$\times$ better than llama.cpp).
+\textbf{Step 1: Choose framework.} If programmatic integration is needed, use MLX ($\sim$3.5$\times$ better than llama.cpp). If an API server is needed, use Ollama ($\sim$1.7$\times$ better than llama.cpp). Avoid raw llama.cpp for energy-sensitive applications on Apple Silicon.
 
-\textbf{Step 2: Choose model size.} Select the smallest model that meets task requirements. Our results show that Llama-3.2-3B at 4-bit in MLX (90\,mJ/tok) is 2$\times$ more efficient than Mistral-7B at 4-bit (176\,mJ/tok).
+\textbf{Step 2: Choose model size.} Select the smallest model that meets task requirements. Our results show that Llama-3.2-3B at 4-bit in MLX (90\,mJ/tok) is 2.5$\times$ more efficient than Mistral-7B at 4-bit (226\,mJ/tok).
 
 \textbf{Step 3: Choose quantization.} Default to 4-bit for the best speed--quality--energy balance. Go to 8-bit only if output quality is critical. Avoid going below 3-bit: the perplexity penalty (up to 35\%) is rarely justified by the marginal energy savings.
 
-\textbf{Energy budgeting.} For battery-powered applications, MLX 4-bit enables approximately 4.0 million tokens of Llama-3.2-3B inference on a 100\,Wh MacBook battery (360,000\,J $\div$ 90.2\,mJ/tok), assuming full battery-to-inference conversion. In practice, with system overhead and display, this translates to roughly 1.5--2.0 million usable tokens per full charge.
+\textbf{Energy budgeting.} For battery-powered applications, MLX 4-bit enables approximately 4.0 million tokens of Llama-3.2-3B inference on a 100\,Wh MacBook battery (360,000\,J $\div$ 89.6\,mJ/tok), assuming full battery-to-inference conversion. In practice, with system overhead and display, this translates to roughly 1.5--2.0 million usable tokens per full charge.
 
 \subsection{Limitations and Threats to Validity}
 
@@ -431,7 +434,7 @@ Based on our findings, we propose a decision framework for energy-efficient LLM 
 
 \section{Conclusion}
 
-We presented the first systematic comparison of energy efficiency across inference frameworks and quantization levels for on-device LLM inference on Apple Silicon. Our key finding---that framework choice (up to 2.4$\times$) dominates quantization level (up to 1.3$\times$ within a model) in determining energy efficiency---challenges the prevailing optimization paradigm that focuses primarily on quantization. The discovery that MLX at 8-bit outperforms llama.cpp at 4-bit in energy efficiency demonstrates that aggressive quantization is not always the most effective path to efficiency when a more efficient framework is available. We documented a quality cliff below 3-bit quantization and a two-tier framework architecture where MLX and Ollama achieve statistically comparable energy efficiency, both significantly outperforming llama.cpp.
+We presented the first systematic comparison of energy efficiency across inference frameworks and quantization levels for on-device LLM inference on Apple Silicon. Our key finding---that framework choice (up to 3.5$\times$) dominates quantization level (up to 1.6$\times$ within a model) in determining energy efficiency---challenges the prevailing optimization paradigm that focuses primarily on quantization. The discovery that MLX at 8-bit outperforms llama.cpp at 4-bit in energy efficiency demonstrates that aggressive quantization is not always the most effective path to efficiency when a more efficient framework is available. We documented a quality cliff below 3-bit quantization and a three-tier framework hierarchy (MLX $<$ Ollama $<$ llama.cpp) where all pairwise differences are statistically significant.
 
 These findings have direct practical implications: practitioners deploying LLMs on Apple Silicon should prioritize framework selection over quantization optimization. We provide a concrete deployment guide (Section~\ref{sec:guide}) and open-source all data, code, and measurement scripts to facilitate reproducibility and extension to other platforms.
 
@@ -450,7 +453,7 @@ He is currently a Lecturer with the Department of Software, Ajou University, Suw
 \end{IEEEbiography}
 
 \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{figures/photo_ejsun.jpg}}]{Eun Jung Sun}
-received the Ph.D. degree in Accounting from a major Korean university. She is currently an Associate Professor with the Department of Accounting, Hannam University, Daejeon, Republic of Korea. Her research interests include financial accounting, ESG analysis, and data-driven decision making.
+received the Ph.D. degree in Accounting from Chungnam National University, Republic of Korea. She is currently an Associate Professor with the Department of Accounting, Hannam University, Daejeon, Republic of Korea. Her research interests include financial accounting, ESG analysis, and data-driven decision making.
 \end{IEEEbiography}
 
 \end{document}
