@@ -1,0 +1,101 @@
+%%% Auto-generated macros from verified_results.json
+%%% DO NOT EDIT — regenerate with generate_macros.py
+
+% === Data ===
+\newcommand{\DataObs}{4,921}
+\newcommand{\DataCountries}{180}
+\newcommand{\DataYearMin}{1990}
+\newcommand{\DataYearMax}{2022}
+\newcommand{\DataFeatures}{7}
+\newcommand{\DataTargetMean}{4.63}
+\newcommand{\DataTargetStd}{5.66}
+\newcommand{\DataTargetMedian}{2.49}
+\newcommand{\DataTargetMin}{0.02}
+\newcommand{\DataTargetMax}{49.15}
+\newcommand{\DataHighIncome}{51}
+\newcommand{\DataMiddleIncome}{102}
+\newcommand{\DataLowIncome}{51}
+
+% === Prediction ===
+\newcommand{\BestModel}{XGBoost}
+\newcommand{\BestRTwo}{0.9488}
+\newcommand{\BestRMSE}{1.3862}
+\newcommand{\PredTestYears}{18}
+\newcommand{\PredTestStart}{2005}
+\newcommand{\PredTestEnd}{2022}
+
+% === Per-model metrics ===
+% Linear (Ridge)
+\newcommand{\LinearRTwo}{0.5184}
+\newcommand{\LinearRMSE}{4.2531}
+\newcommand{\LinearMAE}{2.7714}
+\newcommand{\LinearMAPE}{336.49}
+
+% SVR
+\newcommand{\SVRRTwo}{0.8131}
+\newcommand{\SVRRMSE}{2.6497}
+\newcommand{\SVRMAE}{0.8446}
+\newcommand{\SVRMAPE}{23.35}
+
+% RF
+\newcommand{\RFRTwo}{0.9002}
+\newcommand{\RFRMSE}{1.9365}
+\newcommand{\RFMAE}{0.7040}
+\newcommand{\RFMAPE}{16.95}
+
+% XGBoost
+\newcommand{\XGBoostRTwo}{0.9488}
+\newcommand{\XGBoostRMSE}{1.3862}
+\newcommand{\XGBoostMAE}{0.5906}
+\newcommand{\XGBoostMAPE}{20.02}
+
+% LightGBM
+\newcommand{\LightGBMRTwo}{0.9374}
+\newcommand{\LightGBMRMSE}{1.5340}
+\newcommand{\LightGBMMAE}{0.6404}
+\newcommand{\LightGBMMAPE}{22.11}
+
+% === SHAP ===
+\newcommand{\ShapTopFeature}{energy per capita (log)}
+\newcommand{\ShapTopValue}{2.8130}
+\newcommand{\ShapRenewValue}{0.8076}
+\newcommand{\ShapGDPValue}{0.5584}
+\newcommand{\ShapUrbanValue}{0.3294}
+\newcommand{\ShapPopValue}{0.3245}
+\newcommand{\ShapIndustryValue}{0.2876}
+\newcommand{\ShapTradeValue}{0.1296}
+
+% Regional SHAP
+\newcommand{\ShapEnergyHigh}{4.9170}
+\newcommand{\ShapEnergyMiddle}{1.8444}
+\newcommand{\ShapEnergyLow}{2.7470}
+
+% Interaction
+\newcommand{\ShapInteractionTopPair}{energy per capita $\times$ renewables share}
+\newcommand{\ShapInteractionTopValue}{0.2089}
+
+% === Counterfactual ===
+\newcommand{\CFCountries}{10}
+\newcommand{\CFMaxReductionCountry}{South Africa}
+\newcommand{\CFMaxReductionPct}{29.4}
+
+% === Clustering ===
+\newcommand{\ClusterN}{5}
+\newcommand{\ClusterSilhouette}{0.2331}
+\newcommand{\ClusterCountries}{104}
+
+% Cluster 0 — Transitioning Economies
+\newcommand{\ClusterNCountriesZero}{57}
+\newcommand{\ClusterMeanCOZero}{4.47}
+% Cluster 1 — High Emission Industrial
+\newcommand{\ClusterNCountriesOne}{6}
+\newcommand{\ClusterMeanCOOne}{23.62}
+% Cluster 2 — Fossil Fuel Dependent
+\newcommand{\ClusterNCountriesTwo}{15}
+\newcommand{\ClusterMeanCOTwo}{11.54}
+% Cluster 3 — Low Emission Developing
+\newcommand{\ClusterNCountriesThree}{17}
+\newcommand{\ClusterMeanCOThree}{0.84}
+% Cluster 4 — Transitioning (high-trade)
+\newcommand{\ClusterNCountriesFour}{9}
+\newcommand{\ClusterMeanCOFour}{7.27}

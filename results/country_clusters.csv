@@ -1,0 +1,105 @@
+country,iso_code,cluster,archetype
+Afghanistan,AFG,3,Low Emission Developing
+Albania,ALB,0,Transitioning Economies
+Algeria,DZA,0,Transitioning Economies
+Argentina,ARG,0,Transitioning Economies
+Armenia,ARM,0,Transitioning Economies
+Australia,AUS,2,Fossil Fuel Dependent
+Austria,AUT,0,Transitioning Economies
+Azerbaijan,AZE,0,Transitioning Economies
+Bangladesh,BGD,3,Low Emission Developing
+Belarus,BLR,0,Transitioning Economies
+Belgium,BEL,4,Transitioning Economies
+Benin,BEN,3,Low Emission Developing
+Bolivia,BOL,0,Transitioning Economies
+Bosnia and Herzegovina,BIH,0,Transitioning Economies
+Botswana,BWA,0,Transitioning Economies
+Brazil,BRA,0,Transitioning Economies
+Brunei,BRN,1,High Emission Industrial
+Bulgaria,BGR,0,Transitioning Economies
+Canada,CAN,2,Fossil Fuel Dependent
+Chile,CHL,0,Transitioning Economies
+China,CHN,2,Fossil Fuel Dependent
+Colombia,COL,0,Transitioning Economies
+Croatia,HRV,0,Transitioning Economies
+Cuba,CUB,0,Transitioning Economies
+Cyprus,CYP,4,Transitioning Economies
+Czechia,CZE,2,Fossil Fuel Dependent
+Democratic Republic of Congo,COD,3,Low Emission Developing
+Denmark,DNK,0,Transitioning Economies
+Dominican Republic,DOM,0,Transitioning Economies
+Egypt,EGY,0,Transitioning Economies
+El Salvador,SLV,0,Transitioning Economies
+Estonia,EST,2,Fossil Fuel Dependent
+Finland,FIN,0,Transitioning Economies
+France,FRA,0,Transitioning Economies
+Georgia,GEO,0,Transitioning Economies
+Germany,DEU,2,Fossil Fuel Dependent
+Greece,GRC,0,Transitioning Economies
+Hong Kong,HKG,4,Transitioning Economies
+Hungary,HUN,0,Transitioning Economies
+Iceland,ISL,0,Transitioning Economies
+India,IND,3,Low Emission Developing
+Indonesia,IDN,3,Low Emission Developing
+Iran,IRN,0,Transitioning Economies
+Iraq,IRQ,0,Transitioning Economies
+Ireland,IRL,4,Transitioning Economies
+Israel,ISR,0,Transitioning Economies
+Italy,ITA,0,Transitioning Economies
+Japan,JPN,2,Fossil Fuel Dependent
+Jordan,JOR,0,Transitioning Economies
+Kazakhstan,KAZ,2,Fossil Fuel Dependent
+Kuwait,KWT,1,High Emission Industrial
+Kyrgyzstan,KGZ,3,Low Emission Developing
+Latvia,LVA,0,Transitioning Economies
+Lebanon,LBN,0,Transitioning Economies
+Lithuania,LTU,0,Transitioning Economies
+Luxembourg,LUX,4,Transitioning Economies
+Macao,MAC,4,Transitioning Economies
+Malaysia,MYS,2,Fossil Fuel Dependent
+Malta,MLT,4,Transitioning Economies
+Mexico,MEX,0,Transitioning Economies
+Moldova,MDA,0,Transitioning Economies
+Morocco,MAR,0,Transitioning Economies
+Mozambique,MOZ,3,Low Emission Developing
+Netherlands,NLD,4,Transitioning Economies
+New Caledonia,NCL,2,Fossil Fuel Dependent
+New Zealand,NZL,0,Transitioning Economies
+Niger,NER,3,Low Emission Developing
+Norway,NOR,0,Transitioning Economies
+Oman,OMN,1,High Emission Industrial
+Pakistan,PAK,3,Low Emission Developing
+Panama,PAN,0,Transitioning Economies
+Peru,PER,0,Transitioning Economies
+Philippines,PHL,3,Low Emission Developing
+Poland,POL,2,Fossil Fuel Dependent
+Portugal,PRT,0,Transitioning Economies
+Qatar,QAT,1,High Emission Industrial
+Romania,ROU,0,Transitioning Economies
+Russia,RUS,2,Fossil Fuel Dependent
+Rwanda,RWA,3,Low Emission Developing
+Saudi Arabia,SAU,1,High Emission Industrial
+Senegal,SEN,3,Low Emission Developing
+Serbia,SRB,0,Transitioning Economies
+Singapore,SGP,4,Transitioning Economies
+Slovakia,SVK,0,Transitioning Economies
+Slovenia,SVN,0,Transitioning Economies
+South Africa,ZAF,2,Fossil Fuel Dependent
+South Korea,KOR,2,Fossil Fuel Dependent
+Spain,ESP,0,Transitioning Economies
+Sweden,SWE,0,Transitioning Economies
+Switzerland,CHE,0,Transitioning Economies
+Syria,SYR,0,Transitioning Economies
+Tajikistan,TJK,3,Low Emission Developing
+Tanzania,TZA,3,Low Emission Developing
+Thailand,THA,0,Transitioning Economies
+Turkey,TUR,0,Transitioning Economies
+Turkmenistan,TKM,0,Transitioning Economies
+Ukraine,UKR,0,Transitioning Economies
+United Arab Emirates,ARE,1,High Emission Industrial
+United Kingdom,GBR,0,Transitioning Economies
+United States,USA,2,Fossil Fuel Dependent
+Uruguay,URY,0,Transitioning Economies
+Uzbekistan,UZB,0,Transitioning Economies
+Vietnam,VNM,3,Low Emission Developing
+Yemen,YEM,3,Low Emission Developing

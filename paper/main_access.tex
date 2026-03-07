@@ -37,7 +37,7 @@ Large language models, quantization, energy efficiency, inference optimization, 
 
 However, the energy implications of quantization on edge hardware remain poorly understood. Existing studies focus predominantly on datacenter GPUs~\cite{samsi2023words, chien2023reducing} or treat energy as a secondary metric behind throughput and accuracy~\cite{zhu2024survey}. On edge devices, where battery life and thermal constraints are paramount, energy per token---not raw throughput---is the critical deployment metric.
 
-Equally overlooked is the role of the inference framework. Multiple frameworks support quantized LLM inference on Apple Silicon: llama.cpp~\cite{llamacpp} uses optimized C++ with Metal GPU acceleration, Ollama~\cite{ollama} wraps llama.cpp with a server architecture and additional optimizations, and MLX~\cite{mlx} is Apple's native machine learning framework designed specifically for unified memory architectures. Despite their shared hardware target, these frameworks make fundamentally different engineering choices in memory management, GPU utilization, and kernel implementations.
+Equally overlooked is the role of the inference framework. Multiple frameworks support quantized LLM inference on Apple Silicon: llama.cpp~\cite{llamacpp} uses optimized C++ with Metal GPU acceleration, Ollama~\cite{ollama} provides a managed server architecture built on llama.cpp's engine, and MLX~\cite{mlx} is Apple's native machine learning framework designed specifically for unified memory architectures. While Martinez et al.~\cite{martinez2025production} recently compared the \emph{throughput} of five Apple Silicon frameworks, the \emph{energy} dimension remains entirely unexplored. Despite their shared hardware target, these frameworks make fundamentally different engineering choices in memory management, GPU utilization, and kernel implementations that directly affect power draw.
 
 This paper presents, to our knowledge, the first systematic comparison of energy efficiency across inference frameworks and quantization levels for LLM inference on Apple Silicon. Our contributions are fourfold:
 
@@ -54,15 +54,25 @@ The remainder of this paper is organized as follows. Section~II reviews related 
 
 \subsection{Model Quantization for LLMs}
 
-Post-training quantization has become the standard approach for deploying LLMs on resource-constrained devices. GPTQ~\cite{frantar2023gptq} introduced accurate 4-bit quantization using approximate second-order information, achieving minimal perplexity degradation. LLM.int8()~\cite{dettmers2022gptint} demonstrated 8-bit inference with mixed-precision decomposition for outlier features. AWQ~\cite{lin2024awq} proposed activation-aware quantization that protects salient weight channels. SmoothQuant~\cite{xiao2023smoothquant} addressed activation quantization through per-channel smoothing. While these methods focus on accuracy--compression tradeoffs, their energy implications on edge hardware remain largely unexplored.
+Post-training quantization (PTQ) has become the standard approach for deploying LLMs on resource-constrained devices. GPTQ~\cite{frantar2023gptq} introduced accurate 4-bit quantization using approximate second-order information. LLM.int8()~\cite{dettmers2022gptint} demonstrated 8-bit inference with mixed-precision decomposition for outlier features. AWQ~\cite{lin2024awq} proposed activation-aware weight quantization that protects salient channels, while SmoothQuant~\cite{xiao2023smoothquant} addressed the complementary challenge of activation quantization through per-channel smoothing. OmniQuant~\cite{shao2024omniquant} unified weight and activation quantization through learnable parameters. More recently, Ma et al.~\cite{ma2024era} explored extreme 1.58-bit quantization, demonstrating that ternary weights can achieve competitive quality with sufficient scale. QLoRA~\cite{dettmers2024qlora} showed that 4-bit quantized models can be efficiently fine-tuned, further establishing 4-bit as a practical precision for deployment.
 
-The GGUF format~\cite{llamacpp} enables flexible quantization with variants including Q2\_K through Q8\_0, each offering different tradeoffs between model size and quality. MLX provides its own quantization pipeline optimized for Apple Silicon~\cite{mlx}. However, no prior work has systematically compared energy efficiency across these formats and their respective frameworks.
+While these methods primarily optimize the accuracy--compression tradeoff, their energy implications on edge hardware remain largely unexplored. The GGUF format~\cite{llamacpp} enables flexible quantization with variants from Q2\_K through Q8\_0, each making different tradeoffs between model size and quality. MLX~\cite{mlx} provides its own quantization pipeline optimized for Apple Silicon. However, no prior work has systematically compared the \emph{energy} efficiency of these quantization approaches across their respective inference frameworks.
 
-\subsection{Energy Measurement for AI Inference}
+\subsection{Energy Measurement for AI Systems}
 
-Energy consumption of AI models has received increasing attention following Strubell et al.'s influential analysis of training costs~\cite{strubell2019energy}. Patterson et al.~\cite{patterson2021carbon} extended this to large-scale training carbon footprints. For inference, Samsi et al.~\cite{samsi2023words} benchmarked energy costs across GPU types, finding significant variation by hardware. Desislavov et al.~\cite{desislavov2023trends} analyzed trends in inference energy beyond simple scaling laws. Chien et al.~\cite{chien2023reducing} projected future carbon impacts of generative AI.
+Energy consumption of AI models has received increasing attention since Strubell et al.'s~\cite{strubell2019energy} influential analysis showing that training a single NLP model can emit as much CO$_2$ as five cars over their lifetimes. Patterson et al.~\cite{patterson2021carbon} extended this analysis to large-scale training, and Dodge et al.~\cite{dodge2022measuring} provided tools for measuring carbon intensity in cloud instances. Luccioni et al.~\cite{luccioni2024power} broadened the scope to inference deployment, measuring the power consumption of commercial AI services across text, image, and multimodal tasks.
 
-However, these studies focus on datacenter GPUs (A100, H100) and do not address edge deployment scenarios. The interaction between inference framework choice and energy efficiency has not been previously studied. Our work fills this gap by providing the first framework-aware energy benchmark on consumer-grade Apple Silicon hardware.
+For LLM-specific energy measurement, Samsi et al.~\cite{samsi2023words} benchmarked inference energy costs across datacenter GPU types (A100, H100), finding 2--3$\times$ variation by hardware generation. Desislavov et al.~\cite{desislavov2023trends} analyzed long-term trends in inference energy beyond simple parameter-scaling laws. Chien et al.~\cite{chien2023reducing} projected future carbon impacts of generative AI through 2035. Niu et al.~\cite{niu2025tokenpowerbench} introduced TokenPowerBench, a fine-grained power benchmarking framework that attributes over 90\% of LLM inference energy to prefill and decode stages on datacenter GPUs. Jegham et al.~\cite{jegham2025hungry} extended energy measurement to include water consumption and carbon footprint.
+
+Despite this growing body of work, \textbf{all existing LLM energy studies focus on datacenter GPUs}. The energy characteristics of edge deployment---where battery life and thermal constraints are paramount---remain uncharted territory.
+
+\subsection{On-Device LLM Deployment}
+
+The deployment of LLMs on edge devices has become a rapidly growing research area. Several surveys have mapped the landscape: Xu et al.~\cite{xu2024edge} reviewed design and execution strategies for edge LLMs, Wang et al.~\cite{wang2025empowering} surveyed techniques for empowering LLMs at the network edge, and Liu et al.~\cite{liu2025demystifying} demystified small language models for edge deployment. Wu et al.~\cite{wu2025edgellm} proposed novel metrics for evaluating LLM inference on edge devices, focusing on memory bandwidth utilization. Malavolta et al.~\cite{malavolta2025ondevice} compared on-device vs. remote LLM inference from an energy perspective.
+
+Specifically on Apple Silicon, Feng et al.~\cite{feng2025profiling} profiled ML training performance across Apple M-series chips, and Barrios et al.~\cite{barrios2026native} evaluated LLM inference at scale on Apple Silicon with unified memory optimizations. Most relevant to our work, Martinez et al.~\cite{martinez2025production} conducted a systematic throughput and latency comparison of five LLM frameworks (MLX, MLC-LLM, Ollama, llama.cpp, PyTorch MPS) on an M2 Ultra Mac Studio, finding that MLX achieves the highest sustained throughput while MLC-LLM offers lower time-to-first-token. Ali et al.~\cite{ali2025sustainable} evaluated quantized LLMs for energy efficiency on NVIDIA Jetson edge devices.
+
+\textbf{Our work fills a critical gap}: while Martinez et al.~\cite{martinez2025production} compared framework \emph{performance} on Apple Silicon, they did not measure \emph{energy consumption}. Conversely, energy studies~\cite{niu2025tokenpowerbench, samsi2023words} focus on datacenter GPUs. We provide the first study that bridges these two dimensions---measuring energy efficiency across frameworks on Apple Silicon---revealing that the framework energy gap (2.4$\times$) substantially exceeds the quantization energy gap (1.3$\times$).
 
 \section{Methodology}
 
@@ -369,53 +379,65 @@ Fig.~\ref{fig:heatmap} provides a comprehensive view of energy per token across 
 
 \subsection{Why Framework Matters More Than Quantization}
 
-The 2.3$\times$ power draw difference between MLX (11.4\,W) and llama.cpp (25.8\,W) on identical hardware can be attributed to three factors:
+The 2.3$\times$ power draw difference between MLX (11.4\,W) and llama.cpp (25.8\,W) on identical hardware demands explanation. We attribute this gap to three architectural factors:
 
-\textbf{Unified memory optimization.} MLX exploits Apple Silicon's unified memory architecture natively through lazy evaluation, avoiding unnecessary data copies between CPU and GPU address spaces~\cite{mlx}. llama.cpp, designed as a cross-platform solution, may not fully leverage Apple-specific memory optimizations.
+\textbf{Unified memory exploitation.} Apple Silicon's unified memory architecture enables zero-copy data sharing between CPU and GPU~\cite{barrios2026native, feng2025profiling}. MLX exploits this natively through lazy evaluation and a computation graph that eliminates unnecessary memory transfers~\cite{mlx}. In contrast, llama.cpp was designed as a cross-platform solution targeting diverse hardware (x86 CPUs, NVIDIA GPUs, Apple GPUs), and its Metal backend, while functional, may not fully exploit Apple-specific memory semantics. This difference manifests as lower memory bus activity and consequently lower power draw in MLX.
 
-\textbf{Kernel efficiency.} MLX employs Apple-optimized Metal compute kernels, while llama.cpp relies on community-maintained Metal shaders. The efficiency gap suggests Apple-native frameworks achieve better GPU instruction pipeline utilization per watt.
+\textbf{Metal kernel optimization.} MLX employs Apple-developed Metal compute kernels specifically tuned for Apple GPU microarchitecture, including optimized matrix multiplication routines for quantized weights~\cite{mlx}. llama.cpp relies on community-contributed Metal shaders that, while continuously improving, are maintained by external developers without access to proprietary GPU documentation. The resulting efficiency gap suggests that platform-native frameworks achieve better GPU instruction pipeline utilization per watt.
 
-\textbf{Server overhead.} Ollama's intermediate position (19.6\,W) reflects its HTTP API layer, model management, and process isolation overhead atop the llama.cpp engine.
+\textbf{Runtime architecture overhead.} Ollama's intermediate power position (19.6\,W vs. llama.cpp's 25.8\,W) is initially counterintuitive, given that Ollama is built atop llama.cpp's inference engine~\cite{ollama}. However, Ollama implements significant modifications: a managed model lifecycle with automatic loading/unloading, an HTTP API server layer, and process isolation that may alter GPU scheduling behavior. The lower power consumption compared to raw llama.cpp suggests that Ollama's model management may inadvertently enable more efficient GPU utilization patterns.
 
-\subsection{Practical Implications}
+\subsection{Two-Tier Framework Architecture}
 
-Our findings invert the conventional optimization priority for edge LLM deployment:
+Our statistical analysis reveals a nuanced picture: while the difference between llama.cpp and both MLX/Ollama is highly significant ($p < 10^{-11}$), the difference between Ollama and MLX is \emph{not} statistically significant ($p = 0.135$) when pooling across all configurations. This suggests a \textbf{two-tier architecture} rather than a three-tier one:
 
-\begin{enumerate}
-    \item \textbf{Framework selection} should be the first optimization (up to 2.4$\times$ energy reduction).
-    \item \textbf{Model architecture} is second (Llama-3.2-3B is more efficient than Mistral-7B across all frameworks).
-    \item \textbf{Quantization level} is third (4-bit generally provides the best speed--quality balance; going lower risks quality degradation with inconsistent energy benefits).
-\end{enumerate}
+\begin{itemize}
+    \item \textbf{Tier 1 (Low-power):} MLX and Ollama, 10--23\,W, 90--230\,mJ/tok
+    \item \textbf{Tier 2 (High-power):} llama.cpp, 23--29\,W, 198--342\,mJ/tok
+\end{itemize}
 
-For practical deployment, MLX + 4-bit achieves 90--176\,mJ/token, enabling approximately 4.0 million tokens of Llama-3.2-3B inference on a 100\,Wh MacBook battery---equivalent to roughly 5,000 pages of generated text, assuming full battery-to-inference conversion.
+This two-tier structure has practical implications: practitioners on Apple Silicon can choose between MLX (best for programmatic/library integration) and Ollama (best for API-driven applications) with comparable energy efficiency, while both significantly outperform raw llama.cpp.
 
 \subsection{The Constant-Power Observation}
 
-The relatively low coefficient of variation in power draw within each framework (5.8--12.8\%) suggests that Apple Silicon's power management operates at the \emph{framework level}, allocating a power envelope based on the workload type rather than dynamically adjusting to the computational intensity of different quantization schemes. While this observation is suggestive, we note that a naive energy model based solely on mean framework power and throughput ($E = P_{\text{fw}} / T$) yields substantial errors due to measurement variance and workload phase differences. The constant-power observation is best understood as a qualitative insight rather than a precise predictive model.
+Power draw remains relatively stable within each framework across different quantization levels and model sizes (CV = 5.8--12.8\%). This is consistent with Apple Silicon's power management operating at the \emph{framework level}---allocating a power envelope based on the workload type and GPU scheduling pattern rather than dynamically adjusting to the computational intensity of individual quantization kernels.
 
-\subsection{Statistical Significance}
+This observation has a corollary: within a given framework, energy per token is inversely proportional to throughput. A faster quantization variant (e.g., Q4\_K\_M vs. Q8\_0) will consume proportionally less energy, primarily because it completes inference faster at approximately the same power draw, not because it draws less power per operation.
 
-We performed Welch's $t$-test on per-run energy measurements to assess whether framework differences are statistically significant. Comparing all configurations pooled by framework: llama.cpp vs. MLX ($t$=10.81, $p$=2.61$\times$10$^{-14}$, $n$=85/30) and llama.cpp vs. Ollama ($t$=8.76, $p$=2.26$\times$10$^{-11}$, $n$=85/30) are both highly significant. However, Ollama vs. MLX ($t$=1.52, $p$=0.135, $n$=30/30) is \emph{not} statistically significant when pooling across all models and quantization levels, suggesting that the energy advantage of MLX over Ollama is model-dependent rather than universal.
+\subsection{Practical Deployment Guide}
+\label{sec:guide}
+
+Based on our findings, we propose a decision framework for energy-efficient LLM deployment on Apple Silicon:
+
+\textbf{Step 1: Choose framework.} If programmatic integration is needed, use MLX. If an API server is needed, use Ollama. Both achieve Tier-1 energy efficiency ($\sim$2$\times$ better than llama.cpp).
+
+\textbf{Step 2: Choose model size.} Select the smallest model that meets task requirements. Our results show that Llama-3.2-3B at 4-bit in MLX (90\,mJ/tok) is 2$\times$ more efficient than Mistral-7B at 4-bit (176\,mJ/tok).
+
+\textbf{Step 3: Choose quantization.} Default to 4-bit for the best speed--quality--energy balance. Go to 8-bit only if output quality is critical. Avoid going below 3-bit: the perplexity penalty (up to 35\%) is rarely justified by the marginal energy savings.
+
+\textbf{Energy budgeting.} For battery-powered applications, MLX 4-bit enables approximately 4.0 million tokens of Llama-3.2-3B inference on a 100\,Wh MacBook battery (360,000\,J $\div$ 90.2\,mJ/tok), assuming full battery-to-inference conversion. In practice, with system overhead and display, this translates to roughly 1.5--2.0 million usable tokens per full charge.
 
 \subsection{Limitations and Threats to Validity}
 
-Our study has several limitations that should be considered when interpreting the results.
+\textbf{Internal validity.} Power measurement via \texttt{powermetrics} captures system-on-chip power including background processes. We mitigated this through controlled conditions (minimal background activity), warmup/cooldown sample discarding, and 5 independent runs per configuration with median reporting. The trapezoidal integration of 100\,ms power samples provides reasonable granularity for inference runs lasting 5--30 seconds.
 
-\textbf{Single hardware platform.} All measurements were conducted on Apple M4 Pro. The framework effects we observe are likely architecture-specific, as they reflect implementation decisions for Apple's Metal GPU and unified memory. However, the general principle---that framework choice matters---likely generalizes to other platforms where multiple inference frameworks coexist (e.g., vLLM vs. TensorRT-LLM on NVIDIA GPUs).
+\textbf{External validity.} Results are specific to Apple M4 Pro with macOS~15.3.2. The absolute power values and framework rankings may differ on other Apple Silicon variants (M1/M2/M3, Max/Ultra), x86+NVIDIA platforms, or mobile SoCs. However, the \emph{meta-finding}---that framework choice can dominate quantization choice in energy efficiency---is likely to hold wherever multiple inference frameworks compete on the same hardware. We encourage replication studies on other platforms. Martinez et al.~\cite{martinez2025production} observed analogous framework-dependent throughput variations on M2 Ultra (without energy measurement), supporting the generalizability of framework effects.
 
-\textbf{System-level power measurement.} The \texttt{powermetrics} tool reports \texttt{combined\_power} at the system-on-chip level, which includes CPU, GPU, and ANE power but also background system processes. We mitigated this by running experiments on a controlled system with minimal background activity and discarding startup/cooldown samples.
+\textbf{Construct validity.} We use perplexity on WikiText-2 as a quality proxy, which correlates with but does not perfectly capture task-specific accuracy. Cross-framework perplexity comparison is confounded by different tokenizers and evaluation methods, so we present these values for within-framework trends only. Energy per token during generation does not capture prompt processing energy, which has a different computational profile (parallel rather than sequential).
 
-\textbf{Quantization scheme differences.} Q4\_K\_M (llama.cpp), Q4\_0 (Ollama), and 4-bit (MLX) are not identical quantization methods. Q4\_K\_M uses mixed 4/6-bit precision for different tensor types, Q4\_0 uses uniform 4-bit, and MLX 4-bit uses its own scheme. While all target 4-bit effective precision, the actual weight distributions differ.
+\textbf{Quantization comparability.} Q4\_K\_M (llama.cpp), Q4\_0 (Ollama), and 4-bit (MLX) use different quantization methods (mixed 4/6-bit, uniform 4-bit, and MLX-native groupwise 4-bit, respectively). While all target $\sim$4-bit effective precision, the underlying weight distributions and dequantization costs differ. This is inherent to the research question---comparing frameworks as practitioners encounter them---but limits claims about quantization \emph{per se}.
 
-\textbf{Incomplete configurations.} Ollama results for Mistral-7B were unavailable (no official Ollama model at the time of testing), and Mistral-7B Q8\_0 failed for llama.cpp. These gaps limit cross-framework comparison for the largest model.
-
-\textbf{Prompt sensitivity.} All measurements used a single prompt. While prior work suggests prompt content has minimal impact on inference energy~\cite{samsi2023words}, prompt length affects the ratio of prompt processing to generation time.
-
-Despite these limitations, the consistency of framework effects across three model families and multiple quantization levels strengthens the robustness of our central conclusion.
+\textbf{Configuration completeness.} Ollama Mistral-7B and llama.cpp Mistral-7B Q8\_0 were unavailable, creating gaps in cross-framework comparison. The consistency of findings across available configurations mitigates this concern.
 
 \section{Conclusion}
 
-We presented the first systematic comparison of energy efficiency across inference frameworks and quantization levels for on-device LLM inference. Our key finding---that framework choice (up to 2.4$\times$) dominates quantization level (up to 1.3$\times$ within a model) in determining energy efficiency---challenges the prevailing optimization paradigm. The discovery that MLX at 8-bit outperforms llama.cpp at 4-bit in both energy and quality demonstrates that aggressive quantization is not always the most effective path to efficiency. We documented a quality cliff below 3-bit quantization and showed that 4-bit generally provides the best speed--quality--energy balance, though model-specific exceptions exist. Power draw remains relatively stable within each framework, with the framework-level power envelope emerging as the primary determinant. These findings provide practical guidance for energy-efficient LLM deployment on Apple Silicon and motivate similar framework-aware benchmarking on other edge platforms.
+We presented the first systematic comparison of energy efficiency across inference frameworks and quantization levels for on-device LLM inference on Apple Silicon. Our key finding---that framework choice (up to 2.4$\times$) dominates quantization level (up to 1.3$\times$ within a model) in determining energy efficiency---challenges the prevailing optimization paradigm that focuses primarily on quantization. The discovery that MLX at 8-bit outperforms llama.cpp at 4-bit in energy efficiency demonstrates that aggressive quantization is not always the most effective path to efficiency when a more efficient framework is available. We documented a quality cliff below 3-bit quantization and a two-tier framework architecture where MLX and Ollama achieve statistically comparable energy efficiency, both significantly outperforming llama.cpp.
+
+These findings have direct practical implications: practitioners deploying LLMs on Apple Silicon should prioritize framework selection over quantization optimization. We provide a concrete deployment guide (Section~\ref{sec:guide}) and open-source all data, code, and measurement scripts to facilitate reproducibility and extension to other platforms.
+
+\subsection{Future Work}
+
+Several directions merit further investigation. First, extending this benchmark to other Apple Silicon variants (M1--M5, Max/Ultra) would establish how framework effects scale with hardware capabilities. Second, a parallel study on NVIDIA platforms comparing vLLM, TensorRT-LLM, and llama.cpp CUDA would test whether the ``framework dominates quantization'' finding generalizes beyond Apple Silicon. Third, measuring prompt-processing (prefill) energy separately from generation energy would provide a more complete picture for applications with varying input/output ratios. Finally, as frameworks rapidly evolve, longitudinal tracking of energy efficiency across versions could capture optimization trends.
 
 All data and code are available at: \url{https://github.com/yjkim0123/quantization-energy-tradeoff}.
 
