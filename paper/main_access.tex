@@ -1,4 +1,4 @@
-\documentclass{IEEEtran}
+\documentclass{ieeeaccess}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{multirow}
@@ -14,23 +14,22 @@
 
 \title{Software Eats Hardware: Framework Choice Dominates Quantization in LLM Energy Efficiency on Apple Silicon}
 
-\author{Yongjun Kim$^{1}$ and Eun Jung Sun$^{2}$%
-\thanks{$^{1}$Y. Kim is with the Department of Software, Ajou University, Suwon 16499, Republic of Korea (e-mail: yjkim0123@ajou.ac.kr).}%
-\thanks{$^{2}$E. J. Sun is with the Department of Accounting, Hannam University, Daejeon 34430, Republic of Korea (e-mail: belle@hnu.kr).}%
-\thanks{Corresponding author: Eun Jung Sun.}%
-}
+\author{\uppercase{Yongjun Kim}\authorrefmark{1} and \uppercase{Eun Jung Sun}\authorrefmark{2} (Corresponding Author)}
+\address[1]{Department of Software, Ajou University, Suwon 16499, Republic of Korea (e-mail: yjkim0123@ajou.ac.kr)}
+\address[2]{Department of Accounting, Hannam University, Daejeon 34430, Republic of Korea (e-mail: belle@hnu.kr)}
 
 \markboth{IEEE Access}{}
 
-\maketitle
 
 \begin{abstract}
-As large language models (LLMs) are increasingly deployed on edge devices, understanding energy efficiency becomes critical for sustainable AI. While model quantization is widely adopted to reduce memory and computational costs, its interaction with inference framework choice remains unexplored. We present the first systematic energy benchmark comparing three inference frameworks---llama.cpp, Ollama, and MLX---across three model families (Phi-3-3.8B, Llama-3.2-3B, Mistral-7B) at multiple quantization levels on Apple M4 Pro. Our measurements reveal that \textbf{framework choice has a larger impact on energy efficiency than quantization level}. Specifically, MLX achieves 3.5$\times$ lower energy per token than llama.cpp at the same quantization, and MLX at 8-bit outperforms llama.cpp at 4-bit in energy efficiency across all models. Mean power draw varies 2.3$\times$ across frameworks (11.3--25.8\,W mean) despite identical hardware, while varying 1.3--2.1$\times$ across quantization levels within each framework. We also identify a quality cliff where perplexity degrades sharply below 3-bit quantization with diminishing returns above 4-bit. Mann-Whitney U tests confirm that all pairwise framework differences are significant ($p < 0.02$), revealing a three-tier energy hierarchy: MLX (90--227\,mJ/tok) $<$ Ollama (151--375\,mJ/tok) $<$ llama.cpp (318--865\,mJ/tok). These findings challenge the prevailing focus on quantization as the primary optimization lever and highlight framework selection as an overlooked but dominant factor in energy-efficient on-device LLM inference.
+As large language models (LLMs) are increasingly deployed on edge devices, understanding energy efficiency becomes critical for sustainable AI. While model quantization is widely adopted to reduce memory and computational costs, its interaction with inference framework choice remains unexplored. We present the first systematic energy benchmark comparing three inference frameworks---llama.cpp, Ollama, and MLX---across three model families (Phi-3-3.8B, Llama-3.2-3B, Mistral-7B) at multiple quantization levels on Apple M4 Pro. Our measurements reveal that \textbf{framework choice has a larger impact on energy efficiency than quantization level}. Specifically, MLX achieves 3.5$\times$ lower energy per token than llama.cpp at the same quantization, and MLX at 8-bit outperforms llama.cpp at 4-bit in energy efficiency across all models. Mean power draw varies 2.3$\times$ across frameworks (11.3--25.8\,W mean) despite identical hardware, while varying 1.3--2.1$\times$ across quantization levels within each framework. We also identify a quality cliff where perplexity degrades sharply below 3-bit quantization, with diminishing returns above 4-bit. Mann-Whitney U tests confirm that all pairwise framework differences are significant ($p < 0.02$), revealing a three-tier energy hierarchy: MLX (90--227\,mJ/tok) $<$ Ollama (151--375\,mJ/tok) $<$ llama.cpp (318--865\,mJ/tok). These findings challenge the prevailing focus on quantization as the primary optimization lever and highlight framework selection as an overlooked but dominant factor in energy-efficient on-device LLM inference.
 \end{abstract}
 
 \begin{IEEEkeywords}
 Large language models, quantization, energy efficiency, inference optimization, Apple Silicon, edge computing, MLX, llama.cpp
 \end{IEEEkeywords}
+\maketitle
+
 
 \section{Introduction}
 \IEEEPARstart{T}{he} deployment of large language models (LLMs) on edge devices has accelerated rapidly, driven by privacy requirements, latency constraints, and the proliferation of capable consumer hardware such as Apple Silicon~\cite{apple_m4}. Model quantization---reducing weight precision from 16-bit floating point to 4-bit or lower integers---has emerged as the primary technique for enabling on-device inference, offering substantial reductions in memory footprint and computational cost~\cite{dettmers2022gptint, frantar2023gptq}.
@@ -442,9 +441,22 @@ These findings have direct practical implications: practitioners deploying LLMs 
 
 Several directions merit further investigation. First, extending this benchmark to other Apple Silicon variants (M1--M5, Max/Ultra) would establish how framework effects scale with hardware capabilities. Second, a parallel study on NVIDIA platforms comparing vLLM, TensorRT-LLM, and llama.cpp CUDA would test whether the ``framework dominates quantization'' finding generalizes beyond Apple Silicon. Third, measuring prompt-processing (prefill) energy separately from generation energy would provide a more complete picture for applications with varying input/output ratios. Finally, as frameworks rapidly evolve, longitudinal tracking of energy efficiency across versions could capture optimization trends.
 
-All data and code are available at: \url{https://github.com/yjkim0123/quantization-energy-tradeoff}.
+All data and code are publicly available.\footnote{\url{https://github.com/yjkim0123/quantization-energy-tradeoff}}
+
+\section*{Acknowledgment}
+The authors would like to thank the open-source communities behind llama.cpp, Ollama, and MLX for making their frameworks publicly available.
+
+\section*{Data Availability Statement}
+All raw measurement data, analysis scripts, and benchmark configurations used in this study are publicly available at: \url{https://github.com/yjkim0123/quantization-energy-tradeoff}.
+
+\section*{Declaration of Generative AI and AI-Assisted Technologies in the Writing Process}
+During the preparation of this work, the authors used generative AI tools for code debugging and manuscript editing assistance. The authors reviewed and edited all AI-assisted content and take full responsibility for the content of the publication.
+
+\section*{Author Contributions}
+\textbf{Yongjun Kim:} Conceptualization, Methodology, Software, Formal Analysis, Investigation, Data Curation, Writing -- Original Draft, Visualization. \textbf{Eun Jung Sun:} Supervision, Writing -- Review \& Editing, Validation.
 
 \bibliographystyle{IEEEtran}
+\IEEEtriggeratref{17}
 \bibliography{references}
 
 \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{figures/photo_yjkim.jpg}}]{Yongjun Kim}
@@ -456,4 +468,5 @@ He is currently a Lecturer with the Department of Software, Ajou University, Suw
 received the Ph.D. degree in Accounting from Chungnam National University, Republic of Korea. She is currently an Associate Professor with the Department of Accounting, Hannam University, Daejeon, Republic of Korea. Her research interests include financial accounting, ESG analysis, and data-driven decision making.
 \end{IEEEbiography}
 
+\EOD
 \end{document}
